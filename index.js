@@ -2,7 +2,6 @@ const express = require('express');
 const app = express();
 const path = require('path');
 const fs = require('fs');
-const { isUtf8 } = require('buffer');
 
 app.set('view engine', 'ejs');
 app.use(express.json());
@@ -17,6 +16,16 @@ app.get('/', function(req, res) {
 app.get('/files/:filename', function(req, res) {
   fs.readFile(`./files/${req.params.filename}`, 'utf8', function(err,filedata) {
     res.render('show', { filename: req.params.filename, filedata: filedata})
+  })
+});
+
+app.get('/edit/:filename', function(req, res) {
+ res.render('edit',{filename:req.params.filename})
+ 
+});
+app.post('/edit', function(req, res) {
+  fs.rename(`./files/${req.body.previous}`, `./files/${req.body.new}` , (err)=>{
+    res.redirect('/');
   })
 });
 
